@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>For My Little Princess ♡</title>
+
+    <!-- fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Quicksand:wght@400;500;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #0a0706;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            touch-action: none;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: none;
+        }
+
+        /* ============================================================
+     BIRTHDAY OVERLAY
+     ============================================================ */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse at 50% 28%,
+                    rgba(86, 60, 46, 0.99) 0%,
+                    rgba(38, 25, 19, 0.99) 46%,
+                    #0a0706 100%);
+            color: #f5e6d6;
+            text-align: center;
+            font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+            transition: opacity 0.9s ease, visibility 0.9s;
+        }
+
+        .overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .hearts-layer {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -44px;
+            color: #f3b9cc;
+            animation: floatUp linear infinite;
+            will-change: transform, opacity;
+            text-shadow: 0 0 12px rgba(243, 185, 204, 0.35);
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0.9) rotate(0deg);
+                opacity: 0;
+            }
+
+            12% {
+                opacity: var(--op, 0.25);
+            }
+
+            85% {
+                opacity: var(--op, 0.25);
+            }
+
+            100% {
+                transform: translateY(-112vh) scale(1.2) rotate(55deg);
+                opacity: 0;
+            }
+        }
+
+        .overlay-inner {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 620px;
+            max-height: calc(100vh - 36px);
+            max-height: calc(100dvh - 36px);
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            scrollbar-width: none;
+            animation: riseIn 1.15s cubic-bezier(.2, .7, .2, 1);
+        }
+
+        .overlay-inner::-webkit-scrollbar {
+            display: none;
+        }
+
+        @keyframes riseIn {
+            from {
+                opacity: 0;
+                transform: translateY(26px) scale(0.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .overlay.hidden .overlay-inner {
+            transition: transform 0.8s ease, opacity 0.8s ease;
+            transform: translateY(-14px) scale(0.97);
+            opacity: 0;
+        }
+
+        /* crown */
+        .crown {
+            width: 46px;
+            height: 34px;
+            margin-bottom: 10px;
+            filter: drop-shadow(0 6px 16px rgba(240, 200, 140, 0.35));
+            animation: crownFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes crownFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-6px);
+            }
+        }
+
+        /* "Happy Birthday" */
+        .pre {
+            font-family: 'Quicksand', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            font-size: clamp(11px, 1.8vw, 13px);
+            font-weight: 600;
+            letter-spacing: 0.5em;
+            text-indent: 0.5em;
+            text-transform: uppercase;
+            color: #d7b384;
+            margin-bottom: 6px;
+        }
+
+        /* "My Little Princess" */
+        .title {
+            font-family: 'Great Vibes', 'Segoe Script', 'Brush Script MT', cursive;
+            font-weight: 400;
+            font-size: clamp(46px, 10vw, 96px);
+            line-height: 1.02;
+            margin: 0 0 4px;
+            padding: 0 6px;
+            background: linear-gradient(180deg,
+                    #fff6e8 0%, #f4d3a2 42%, #d9a06c 74%, #c1854f 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            filter: drop-shadow(0 3px 22px rgba(240, 180, 110, 0.22));
+        }
+
+        @supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+            .title {
+                color: #f1cf9c;
+                -webkit-text-fill-color: #f1cf9c;
+                background: none;
+            }
+        }
+
+        /* ornamental divider */
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            width: min(340px, 80%);
+            margin: 10px auto 20px;
+            color: #e6b98a;
+            font-size: 16px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(230, 185, 138, 0.55));
+        }
+
+        .divider::after {
+            background: linear-gradient(270deg, transparent, rgba(230, 185, 138, 0.55));
+        }
+
+        .divider span {
+            color: #f2b9cc;
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        /* message */
+        .message {
+            font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+            font-size: clamp(17px, 2.6vw, 21.5px);
+            font-weight: 400;
+            line-height: 1.68;
+            color: #f1e0cd;
+            max-width: 520px;
+            margin: 0 auto 15px;
+            padding: 0 6px;
+            text-wrap: balance;
+        }
+
+        .message:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .message .em {
+            font-family: 'Great Vibes', 'Segoe Script', cursive;
+            font-size: 1.5em;
+            font-weight: 400;
+            font-style: normal;
+            color: #f7bfd0;
+            line-height: 0;
+            vertical-align: -0.07em;
+            padding: 0 3px;
+            text-shadow: 0 0 20px rgba(247, 191, 208, 0.4);
+        }
+
+        /* button */
+        .start-btn {
+            margin-top: 28px;
+            padding: 15px 40px;
+            border-radius: 999px;
+            border: 1px solid rgba(236, 196, 136, 0.5);
+            background: linear-gradient(180deg,
+                    rgba(236, 196, 136, 0.22), rgba(236, 196, 136, 0.05));
+            color: #fcefe0;
+            font-family: 'Quicksand', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            font-size: clamp(12px, 1.9vw, 14px);
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease,
+                background 0.3s ease, border-color 0.3s ease;
+            box-shadow: 0 10px 34px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .start-btn:hover {
+            background: linear-gradient(180deg,
+                    rgba(236, 196, 136, 0.36), rgba(236, 196, 136, 0.1));
+            border-color: rgba(236, 196, 136, 0.8);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 44px rgba(236, 196, 136, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .start-btn:active {
+            transform: translateY(0) scale(0.985);
+        }
+
+        .start-btn span {
+            color: #f6b3c7;
+            font-size: 1.15em;
+            margin-left: 4px;
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .start-btn:hover span {
+            transform: scale(1.2);
+        }
+
+        .hint {
+            margin-top: 18px;
+            font-family: 'Quicksand', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: rgba(214, 180, 132, 0.72);
+        }
+
+        /* little persistent caption after the gift is opened */
+        .caption {
+            position: fixed;
+            left: 50%;
+            bottom: 18px;
+            transform: translateX(-50%) translateY(8px);
+            z-index: 5;
+            font-family: 'Great Vibes', 'Segoe Script', cursive;
+            font-size: clamp(22px, 4vw, 30px);
+            line-height: 1.2;
+            color: rgba(247, 191, 208, 0.9);
+            text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
+            pointer-events: none;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 1.4s ease 0.5s, transform 1.4s ease 0.5s;
+        }
+
+        body.started .caption {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .caption span {
+            font-size: 0.8em;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="c"></canvas>
+
+    <!-- ============================================================
+     BIRTHDAY GIFT OVERLAY
+     ============================================================ -->
+    <div id="overlay" class="overlay">
+        <div class="hearts-layer" id="heartsLayer"></div>
+
+        <div class="overlay-inner">
+            <svg class="crown" viewBox="0 0 64 46" aria-hidden="true">
+                <defs>
+                    <linearGradient id="crownGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#fff4de" />
+                        <stop offset="52%" stop-color="#f2cd94" />
+                        <stop offset="100%" stop-color="#c98f4e" />
+                    </linearGradient>
+                </defs>
+                <path d="M8 38 L13 15 L24 27 L32 7 L40 27 L51 15 L56 38 Z" fill="url(#crownGrad)"
+                    stroke="url(#crownGrad)" stroke-width="2" stroke-linejoin="round" />
+                <circle cx="32" cy="6.5" r="3" fill="#fff4de" />
+                <circle cx="12.8" cy="13.5" r="2.4" fill="#f2cd94" />
+                <circle cx="51.2" cy="13.5" r="2.4" fill="#f2cd94" />
+                <rect x="8" y="38" width="48" height="4.5" rx="2.2" fill="url(#crownGrad)" />
+            </svg>
+
+            <div class="pre">Happy Birthday</div>
+            <h1 class="title">My Little Princess</h1>
+
+            <div class="divider"><span>♡</span></div>
+
+            <p class="message">
+                Today the world celebrates the sweetest heart I know —
+                <span class="em">my babyy</span>. ♡
+            </p>
+            <p class="message">
+                Just like Kinder Joy brings a little surprise and happiness,
+                you bring a kind of joy into my life that I never knew I was missing.
+                Even the most ordinary days feel special when I have you in them.
+            </p>
+            <p class="message">
+                I wish you a birthday filled with the same happiness you bring to my heart.
+                And wherever life takes us, I hope we keep choosing each other,
+                making beautiful memories, and growing together. I love you, my Bella.
+            </p>
+
+            <button id="startBtn" class="start-btn">
+                Open your gift <span>♡</span>
+            </button>
+            <div class="hint">hold &amp; drag to scoop the chocolate ♡</div>
+        </div>
+    </div>
+
+    <div class="caption" id="caption">for my babyy <span>♡</span></div>
+
+    <script>
+        "use strict";
+        (function () {
+
+            // ============================================================
+            //  CONSTANTS
+            // ============================================================
+            const RX = 178, RY = 158;        // cavity semi-axes
+            const DEPTH = 96;                // cavity depth
+            const E0 = -28;                  // initial chocolate level (elevation)
+            const NX = 144, NY = 128;        // simulation grid
+            const cellW = (2 * RX) / NX;
+            const cellH = (2 * RY) / NY;
+            const cellArea = cellW * cellH;
+            const N = NX * NY;
+
+            const SPOON_CAP = 30000;       // spoon volume capacity
+            const BOWL_A = 46;          // spoon bowl semi-axis (along handle)
+            const BOWL_B = 33;          // spoon bowl semi-axis (across)
+            const BOWL_D = 26;          // bowl depth
+
+            const BUF_W = 264, BUF_H = 234;  // chocolate shading buffer
+
+            // ============================================================
+            //  CANVAS
+            // ============================================================
+            const canvas = document.getElementById('c');
+            const ctx = canvas.getContext('2d', { alpha: false });
+
+            let W = 0, H = 0, DPR = 1, SCALE = 1;
+
+            function resize() {
+                DPR = Math.min(window.devicePixelRatio || 1, 2);
+                W = window.innerWidth;
+                H = window.innerHeight;
+                canvas.width = Math.round(W * DPR);
+                canvas.height = Math.round(H * DPR);
+                canvas.style.width = W + 'px';
+                canvas.style.height = H + 'px';
+                SCALE = Math.min(W / 540, H / 620);
+                if (SCALE > 2.3) SCALE = 2.3;
+            }
+            window.addEventListener('resize', resize);
+
+            // ============================================================
+            //  SIMULATION ARRAYS
+            // ============================================================
+            const tArr = new Float32Array(N);   // chocolate thickness
+            const dArr = new Float32Array(N);   // cavity floor depth
+            const zArr = new Float32Array(N);   // surface elevation  (t - d)
+            const gxArr = new Float32Array(N);   // dZ/dx
+            const gyArr = new Float32Array(N);   // dZ/dy
+            const blocked = new Uint8Array(N);    // cells occupied by the spoon
+
+            // ---- initialise the cavity bowl & chocolate ----
+            (function initGrid() {
+                for (let j = 0; j < NY; j++) {
+                    const y = -RY + (j + 0.5) * cellH;
+                    for (let i = 0; i < NX; i++) {
+                        const x = -RX + (i + 0.5) * cellW;
+                        const k = j * NX + i;
+                        const r2 = (x / RX) * (x / RX) + (y / RY) * (y / RY);
+                        if (r2 >= 1) {
+                            dArr[k] = 0; tArr[k] = 0;
+                        } else {
+                            const dd = DEPTH * Math.sqrt(1 - r2);
+                            dArr[k] = dd;
+                            tArr[k] = Math.max(0, dd + E0);
+                        }
+                    }
+                }
+            })();
+
+            // ============================================================
+            //  SHADING BUFFER PRECOMPUTE
+            // ============================================================
+            const buf = document.createElement('canvas');
+            buf.width = BUF_W; buf.height = BUF_H;
+            const bctx = buf.getContext('2d');
+            const imgData = bctx.createImageData(BUF_W, BUF_H);
+            const pixels = imgData.data;
+            const bufN = BUF_W * BUF_H;
+
+            const bI = new Int32Array(bufN);
+            const bFX = new Float32Array(bufN);
+            const bFY = new Float32Array(bufN);
+            const bD = new Float32Array(bufN);
+            const noise = new Float32Array(bufN);
+
+            (function initBuf() {
+                for (let py = 0; py < BUF_H; py++) {
+                    const wy = -RY + (py + 0.5) * (2 * RY / BUF_H);
+                    for (let px = 0; px < BUF_W; px++) {
+                        const wx = -RX + (px + 0.5) * (2 * RX / BUF_W);
+                        const k = py * BUF_W + px;
+
+                        const r2 = (wx / RX) * (wx / RX) + (wy / RY) * (wy / RY);
+                        bD[k] = r2 < 1 ? DEPTH * Math.sqrt(1 - r2) : 0;
+
+                        let gi = (wx + RX) / cellW - 0.5;
+                        let gj = (wy + RY) / cellH - 0.5;
+                        let i0 = Math.floor(gi), j0 = Math.floor(gj);
+                        let fx = gi - i0, fy = gj - j0;
+                        if (i0 < 0) { i0 = 0; fx = 0; }
+                        if (i0 > NX - 2) { i0 = NX - 2; fx = 1; }
+                        if (j0 < 0) { j0 = 0; fy = 0; }
+                        if (j0 > NY - 2) { j0 = NY - 2; fy = 1; }
+
+                        bI[k] = j0 * NX + i0;
+                        bFX[k] = fx;
+                        bFY[k] = fy;
+
+                        noise[k] =
+                            Math.sin(wx * 0.32 + wy * 0.21) * 0.50 +
+                            Math.sin(wx * 0.71 - wy * 0.63 + 1.7) * 0.30 +
+                            Math.sin(wx * 1.90 + wy * 1.30) * 0.20;
+                    }
+                }
+            })();
+
+            // ============================================================
+            //  LIGHTING
+            // ============================================================
+            const LX = -0.48, LY = -0.62, LZ = 0.62;  // normalized light direction
+
+            // ============================================================
+            //  SPOON STATE
+            // ============================================================
+            let spoonX = 0, spoonY = -120;
+            let spoonVX = 0, spoonVY = 0;
+            let spoonTX = 0, spoonTY = -120;
+            let spoonZ = 45;
+            let spoonAngle = -0.62;
+            let spoonPayload = 0;
+            let pointerDown = false;
+            let eatingActive = false;
+
+            // ---- overlay / pause state ----
+            let paused = true;
+            let overlayOpen = true;
+
+            // ============================================================
+            //  WAFER BALLS
+            // ============================================================
+            function makeWaferSprite(r) {
+                const size = Math.ceil(r * 2) + 24;
+                const c = document.createElement('canvas');
+                c.width = c.height = size * 2;
+                const g = c.getContext('2d');
+                g.scale(2, 2);
+                const cx = size / 2, cy = size / 2;
+
+                g.save();
+                g.beginPath();
+                g.arc(cx, cy, r, 0, Math.PI * 2);
+                g.clip();
+
+                // base sphere
+                const bg = g.createRadialGradient(cx - r * 0.32, cy - r * 0.38, r * 0.08, cx, cy, r * 1.18);
+                bg.addColorStop(0.00, '#f3dcb8');
+                bg.addColorStop(0.28, '#e0b98c');
+                bg.addColorStop(0.62, '#bd8f5b');
+                bg.addColorStop(0.88, '#8c6239');
+                bg.addColorStop(1.00, '#5e3d22');
+                g.fillStyle = bg;
+                g.fillRect(0, 0, size, size);
+
+                // dark speckles
+                for (let i = 0; i < 260; i++) {
+                    const a = Math.random() * Math.PI * 2;
+                    const rr = Math.sqrt(Math.random()) * r;
+                    const px = cx + Math.cos(a) * rr;
+                    const py = cy + Math.sin(a) * rr;
+                    const s = 1 + Math.random() * 2.6;
+                    g.beginPath();
+                    g.arc(px, py, s, 0, Math.PI * 2);
+                    g.fillStyle = 'rgba(' + (88 + Math.random() * 45 | 0) + ',' +
+                        (58 + Math.random() * 32 | 0) + ',' +
+                        (28 + Math.random() * 22 | 0) + ',' +
+                        (0.12 + Math.random() * 0.28) + ')';
+                    g.fill();
+                }
+                // light speckles
+                for (let i = 0; i < 110; i++) {
+                    const a = Math.random() * Math.PI * 2;
+                    const rr = Math.sqrt(Math.random()) * r;
+                    const px = cx + Math.cos(a) * rr;
+                    const py = cy + Math.sin(a) * rr;
+                    const s = 0.8 + Math.random() * 1.8;
+                    g.beginPath();
+                    g.arc(px, py, s, 0, Math.PI * 2);
+                    g.fillStyle = 'rgba(255,240,205,' + (0.10 + Math.random() * 0.22) + ')';
+                    g.fill();
+                }
+
+                // highlight
+                const hg = g.createRadialGradient(cx - r * 0.40, cy - r * 0.44, 0,
+                    cx - r * 0.40, cy - r * 0.44, r * 0.62);
+                hg.addColorStop(0.0, 'rgba(255,255,255,0.90)');
+                hg.addColorStop(0.35, 'rgba(255,248,225,0.38)');
+                hg.addColorStop(1.0, 'rgba(255,255,255,0)');
+                g.fillStyle = hg;
+                g.fillRect(0, 0, size, size);
+
+                // rim darkening
+                const rg = g.createRadialGradient(cx, cy, r * 0.66, cx, cy, r * 1.02);
+                rg.addColorStop(0, 'rgba(0,0,0,0)');
+                rg.addColorStop(0.7, 'rgba(45,22,6,0.22)');
+                rg.addColorStop(1, 'rgba(30,14,3,0.60)');
+                g.fillStyle = rg;
+                g.fillRect(0, 0, size, size);
+
+                g.restore();
+                return { canvas: c, size: size };
+            }
+
+            const balls = [
+                { x: -66, y: -22, vx: 0, vy: 0, r: 42, sprite: makeWaferSprite(42) },
+                { x: 60, y: 34, vx: 0, vy: 0, r: 42, sprite: makeWaferSprite(42) }
+            ];
+
+            // ============================================================
+            //  POINTER INPUT
+            // ============================================================
+            function toDesign(clientX, clientY) {
+                const rect = canvas.getBoundingClientRect();
+                const px = clientX - rect.left;
+                const py = clientY - rect.top;
+                return {
+                    x: (px - W / 2) / SCALE,
+                    y: (py - H / 2) / SCALE
+                };
+            }
+
+            function onMove(e) {
+                const p = toDesign(e.clientX, e.clientY);
+                spoonTX = p.x;
+                spoonTY = p.y;
+            }
+            function onDown(e) {
+                if (e.cancelable) e.preventDefault();
+                pointerDown = true;
+                eatingActive = false;
+                onMove(e);
+            }
+            function onUp(e) {
+                if (e.cancelable) e.preventDefault();
+                pointerDown = false;
+                if (spoonPayload > SPOON_CAP * 0.02) eatingActive = true;
+            }
+
+            canvas.addEventListener('pointermove', onMove, { passive: true });
+            canvas.addEventListener('pointerdown', onDown, { passive: false });
+            window.addEventListener('pointerup', onUp, { passive: false });
+            window.addEventListener('pointercancel', onUp, { passive: false });
+            canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+            // ============================================================
+            //  PHYSICS :  chocolate flow
+            // ============================================================
+            function doFlow() {
+                const K = 0.08;
+                for (let iter = 0; iter < 2; iter++) {
+                    for (let j = 0; j < NY; j++) {
+                        const row = j * NX;
+                        for (let i = 0; i < NX; i++) {
+                            const k = row + i;
+                            if (dArr[k] <= 0 || blocked[k]) continue;
+
+                            if (i < NX - 1) {
+                                const k2 = k + 1;
+                                if (dArr[k2] > 0 && !blocked[k2]) {
+                                    let f = K * (zArr[k] - zArr[k2]);
+                                    if (f > 0) { if (f > tArr[k]) f = tArr[k]; }
+                                    else { if (f < -tArr[k2]) f = -tArr[k2]; }
+                                    tArr[k] -= f; tArr[k2] += f;
+                                    zArr[k] -= f; zArr[k2] += f;
+                                }
+                            }
+                            if (j < NY - 1) {
+                                const k2 = k + NX;
+                                if (dArr[k2] > 0 && !blocked[k2]) {
+                                    let f = K * (zArr[k] - zArr[k2]);
+                                    if (f > 0) { if (f > tArr[k]) f = tArr[k]; }
+                                    else { if (f < -tArr[k2]) f = -tArr[k2]; }
+                                    tArr[k] -= f; tArr[k2] += f;
+                                    zArr[k] -= f; zArr[k2] += f;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ============================================================
+            //  PHYSICS :  spoon scooping
+            // ============================================================
+            function doScoop() {
+                if (spoonZ > 20) return;                 // spoon is above the cavity
+
+                const ca = Math.cos(spoonAngle);
+                const sa = Math.sin(spoonAngle);
+                const R = Math.max(BOWL_A, BOWL_B) + 6;
+
+                const i0 = Math.max(0, Math.floor((spoonX - R + RX) / cellW));
+                const i1 = Math.min(NX - 1, Math.ceil((spoonX + R + RX) / cellW));
+                const j0 = Math.max(0, Math.floor((spoonY - R + RY) / cellH));
+                const j1 = Math.min(NY - 1, Math.ceil((spoonY + R + RY) / cellH));
+
+                let overflowVol = 0;
+
+                for (let j = j0; j <= j1; j++) {
+                    const wy = -RY + (j + 0.5) * cellH;
+                    for (let i = i0; i <= i1; i++) {
+                        const wx = -RX + (i + 0.5) * cellW;
+                        const dx = wx - spoonX, dy = wy - spoonY;
+                        const lx = dx * ca + dy * sa;
+                        const ly = -dx * sa + dy * ca;
+                        const r2 = (lx * lx) / (BOWL_A * BOWL_A) + (ly * ly) / (BOWL_B * BOWL_B);
+                        if (r2 >= 1) continue;
+
+                        const k = j * NX + i;
+                        if (dArr[k] <= 0) continue;
+
+                        blocked[k] = 1;
+
+                        const zs = spoonZ + BOWL_D * r2;      // spoon underside elevation
+                        const zc = tArr[k] - dArr[k];         // chocolate surface elevation
+
+                        if (zc > zs) {
+                            const rem = zc - zs;
+                            tArr[k] -= rem;
+                            zArr[k] -= rem;
+
+                            const vol = rem * cellArea;
+                            const cap = SPOON_CAP - spoonPayload;
+                            const take = Math.min(vol, cap > 0 ? cap : 0);
+                            spoonPayload += take;
+                            overflowVol += vol - take;
+                        }
+                    }
+                }
+
+                // push the overflow outward to the ring of cells surrounding the spoon
+                if (overflowVol > 0) {
+                    const boundary = [];
+                    const jA = Math.max(0, j0 - 1), jB = Math.min(NY - 1, j1 + 1);
+                    const iA = Math.max(0, i0 - 1), iB = Math.min(NX - 1, i1 + 1);
+                    for (let j = jA; j <= jB; j++) {
+                        for (let i = iA; i <= iB; i++) {
+                            const k = j * NX + i;
+                            if (blocked[k] || dArr[k] <= 0) continue;
+                            let adj = false;
+                            if (i > 0 && blocked[k - 1]) adj = true;
+                            if (i < NX - 1 && blocked[k + 1]) adj = true;
+                            if (j > 0 && blocked[k - NX]) adj = true;
+                            if (j < NY - 1 && blocked[k + NX]) adj = true;
+                            if (adj) boundary.push(k);
+                        }
+                    }
+                    if (boundary.length) {
+                        const per = overflowVol / cellArea / boundary.length;
+                        for (let q = 0; q < boundary.length; q++) {
+                            const k = boundary[q];
+                            tArr[k] += per;
+                            zArr[k] += per;
+                        }
+                    }
+                }
+            }
+
+            // ============================================================
+            //  PHYSICS :  wafer balls
+            // ============================================================
+            function updateBalls(f) {
+                const insetX = RX - 42;
+                const insetY = RY - 42;
+
+                for (let i = 0; i < balls.length; i++) {
+                    const b = balls[i];
+
+                    b.vx *= Math.pow(0.90, f);
+                    b.vy *= Math.pow(0.90, f);
+                    b.x += b.vx * f;
+                    b.y += b.vy * f;
+
+                    // spoon collision
+                    if (spoonZ < 8) {
+                        const dx = b.x - spoonX, dy = b.y - spoonY;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        const minD = 44 + b.r;
+                        if (dist < minD && dist > 0.01) {
+                            const nx = dx / dist, ny = dy / dist;
+                            b.x += nx * (minD - dist);
+                            b.y += ny * (minD - dist);
+                            const vn = b.vx * nx + b.vy * ny;
+                            const svn = spoonVX * nx + spoonVY * ny;
+                            if (svn > vn) {
+                                b.vx += (svn - vn) * nx * 0.9;
+                                b.vy += (svn - vn) * ny * 0.9;
+                            }
+                        }
+                    }
+
+                    // ball-ball collision
+                    for (let j = i + 1; j < balls.length; j++) {
+                        const o = balls[j];
+                        const dx = o.x - b.x, dy = o.y - b.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        const minD = b.r + o.r;
+                        if (dist < minD && dist > 0.01) {
+                            const nx = dx / dist, ny = dy / dist;
+                            const ov = (minD - dist) * 0.5;
+                            b.x -= nx * ov; b.y -= ny * ov;
+                            o.x += nx * ov; o.y += ny * ov;
+                            const van = b.vx * nx + b.vy * ny;
+                            const vbn = o.vx * nx + o.vy * ny;
+                            if (van > vbn) {
+                                const d = van - vbn;
+                                b.vx -= d * nx; b.vy -= d * ny;
+                                o.vx += d * nx; o.vy += d * ny;
+                            }
+                        }
+                    }
+
+                    // cavity constraint
+                    const ex = b.x / insetX, ey = b.y / insetY;
+                    const rr = Math.sqrt(ex * ex + ey * ey);
+                    if (rr > 1) {
+                        const nx = b.x / insetX, ny = b.y / insetY;
+                        const nl = Math.sqrt(nx * nx + ny * ny);
+                        b.x /= rr; b.y /= rr;
+                        const ux = nx / nl, uy = ny / nl;
+                        const vn = b.vx * ux + b.vy * uy;
+                        if (vn > 0) {
+                            b.vx -= vn * ux * 1.5;
+                            b.vy -= vn * uy * 1.5;
+                        }
+                    }
+                }
+            }
+
+            // ============================================================
+            //  UPDATE
+            // ============================================================
+            function update(dt) {
+                const f = Math.min(dt * 60, 2.5);
+
+                // --- spoon follows pointer with spring physics ---
+                spoonVX += (spoonTX - spoonX) * 0.28 * f;
+                spoonVY += (spoonTY - spoonY) * 0.28 * f;
+                const damp = Math.pow(0.70, f);
+                spoonVX *= damp;
+                spoonVY *= damp;
+                spoonX += spoonVX * f;
+                spoonY += spoonVY * f;
+
+                // --- spoon depth ---
+                const targetZ = pointerDown ? -50 : 45;
+                spoonZ += (targetZ - spoonZ) * (1 - Math.pow(0.88, f));
+
+                // --- spoon tilt ---
+                spoonAngle = -0.62 + Math.max(-0.30, Math.min(0.30, spoonVY * 0.006));
+
+                // --- eating ---
+                if (eatingActive) {
+                    spoonPayload -= SPOON_CAP * 0.07 * f;
+                    if (spoonPayload <= 0) {
+                        spoonPayload = 0;
+                        eatingActive = false;
+                    }
+                }
+
+                // --- simulation ---
+                for (let k = 0; k < N; k++) zArr[k] = tArr[k] - dArr[k];
+                blocked.fill(0);
+                doScoop();
+                doFlow();
+                updateBalls(f);
+            }
+
+            // ============================================================
+            //  CHOCOLATE SHADING  (per-pixel, into the offscreen buffer)
+            // ============================================================
+            function shadeChocolate() {
+                // --- recompute elevation + gradients ---
+                for (let k = 0; k < N; k++) zArr[k] = tArr[k] - dArr[k];
+
+                for (let j = 0; j < NY; j++) {
+                    const row = j * NX;
+                    for (let i = 0; i < NX; i++) {
+                        const k = row + i;
+                        const kl = i > 0 ? k - 1 : k;
+                        const kr = i < NX - 1 ? k + 1 : k;
+                        const ku = j > 0 ? k - NX : k;
+                        const kd = j < NY - 1 ? k + NX : k;
+                        gxArr[k] = (zArr[kr] - zArr[kl]) / (2 * cellW);
+                        gyArr[k] = (zArr[kd] - zArr[ku]) / (2 * cellH);
+                    }
+                }
+
+                // --- half vector (constant) ---
+                let hx = LX, hy = LY, hz = LZ + 1;
+                const hl = 1 / Math.sqrt(hx * hx + hy * hy + hz * hz);
+                hx *= hl; hy *= hl; hz *= hl;
+
+                // --- per pixel ---
+                let p = 0;
+                for (let k = 0; k < bufN; k++, p += 4) {
+                    const i0 = bI[k];
+                    const fx = bFX[k], fy = bFY[k];
+                    const w00 = (1 - fx) * (1 - fy);
+                    const w10 = fx * (1 - fy);
+                    const w01 = (1 - fx) * fy;
+                    const w11 = fx * fy;
+
+                    const i1 = i0 + 1;
+                    const i2 = i0 + NX;
+                    const i3 = i0 + NX + 1;
+
+                    const z = zArr[i0] * w00 + zArr[i1] * w10 + zArr[i2] * w01 + zArr[i3] * w11;
+                    const gx = gxArr[i0] * w00 + gxArr[i1] * w10 + gxArr[i2] * w01 + gxArr[i3] * w11;
+                    const gy = gyArr[i0] * w00 + gyArr[i1] * w10 + gyArr[i2] * w01 + gyArr[i3] * w11;
+
+                    const dd = bD[k];
+                    const tt = z + dd;                       // chocolate thickness here
+
+                    if (tt <= 0.05) { pixels[p + 3] = 0; continue; }
+
+                    // normal
+                    let nx = -gx, ny = -gy, nz = 1;
+                    const nl = 1 / Math.sqrt(nx * nx + ny * ny + 1);
+                    nx *= nl; ny *= nl; nz *= nl;
+
+                    // diffuse
+                    let diff = nx * LX + ny * LY + nz * LZ;
+                    if (diff < 0) diff = 0;
+
+                    // specular (cheap pow 48)
+                    let sp = nx * hx + ny * hy + nz * hz;
+                    if (sp < 0) sp = 0;
+                    let s2 = sp * sp;
+                    let s4 = s2 * s2;
+                    let s8 = s4 * s4;
+                    let s16 = s8 * s8;
+                    let s32 = s16 * s16;
+                    const spec = s32 * s16;                 // ^48  sharp highlight
+                    const spec2 = s8 * 0.35;                 // ^8   broad sheen
+
+                    // ambient occlusion from depth
+                    const ao = 1 - 0.28 * (dd / DEPTH);
+                    const sh = (0.28 + 0.95 * diff) * ao;
+
+                    let r = 118 * sh + 255 * spec * 0.95 + 62 * spec2;
+                    let g = 68 * sh + 250 * spec * 0.95 + 40 * spec2;
+                    let b = 40 * sh + 240 * spec * 0.95 + 26 * spec2;
+
+                    // subtle cream texture
+                    const nz2 = noise[k] * 7;
+                    r += nz2; g += nz2 * 0.7; b += nz2 * 0.5;
+
+                    pixels[p] = r > 255 ? 255 : r < 0 ? 0 : r;
+                    pixels[p + 1] = g > 255 ? 255 : g < 0 ? 0 : g;
+                    pixels[p + 2] = b > 255 ? 255 : b < 0 ? 0 : b;
+
+                    let a = tt / 1.5;
+                    if (a > 1) a = 1;
+                    pixels[p + 3] = a * 255;
+                }
+
+                bctx.putImageData(imgData, 0, 0);
+            }
+
+            // ============================================================
+            //  DRAW :  background
+            // ============================================================
+            function drawBackground() {
+                const g = ctx.createRadialGradient(
+                    W * 0.34, H * 0.22, 40,
+                    W * 0.50, H * 0.50, Math.max(W, H) * 0.85
+                );
+                g.addColorStop(0.00, '#3f2e25');
+                g.addColorStop(0.40, '#241815');
+                g.addColorStop(1.00, '#0a0706');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, W, H);
+            }
+
+            function drawVignette() {
+                const g = ctx.createRadialGradient(
+                    W * 0.5, H * 0.5, Math.min(W, H) * 0.30,
+                    W * 0.5, H * 0.5, Math.max(W, H) * 0.78
+                );
+                g.addColorStop(0, 'rgba(0,0,0,0)');
+                g.addColorStop(1, 'rgba(0,0,0,0.62)');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, W, H);
+            }
+
+            // ============================================================
+            //  DRAW :  egg shell
+            // ============================================================
+            function drawEgg() {
+                // ---- soft ground shadow ----
+                ctx.save();
+                ctx.translate(0, 218);
+                ctx.scale(1, 0.32);
+                const sg = ctx.createRadialGradient(0, 0, 10, 0, 0, 265);
+                sg.addColorStop(0.0, 'rgba(0,0,0,0.58)');
+                sg.addColorStop(0.55, 'rgba(0,0,0,0.26)');
+                sg.addColorStop(1.0, 'rgba(0,0,0,0)');
+                ctx.fillStyle = sg;
+                ctx.beginPath();
+                ctx.arc(0, 0, 265, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // ---- shell silhouette (dome) ----
+                ctx.beginPath();
+                ctx.moveTo(-215, 0);
+                ctx.bezierCurveTo(-215, 152, -125, 210, 0, 210);
+                ctx.bezierCurveTo(125, 210, 215, 152, 215, 0);
+                ctx.ellipse(0, 0, 215, 190, 0, 0, Math.PI, true);
+                ctx.closePath();
+
+                const bg = ctx.createLinearGradient(-200, -185, 185, 225);
+                bg.addColorStop(0.00, '#ffffff');
+                bg.addColorStop(0.22, '#f5f7f9');
+                bg.addColorStop(0.52, '#e2e7ec');
+                bg.addColorStop(0.78, '#bcc4cd');
+                bg.addColorStop(1.00, '#8e97a2');
+                ctx.fillStyle = bg;
+                ctx.fill();
+
+                // ---- rim (flat top face) ----
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 215, 190, 0, 0, Math.PI * 2);
+                const rg = ctx.createLinearGradient(-215, -190, 215, 190);
+                rg.addColorStop(0.00, '#ffffff');
+                rg.addColorStop(0.28, '#f1f4f7');
+                rg.addColorStop(0.58, '#d7dde4');
+                rg.addColorStop(1.00, '#a7b0ba');
+                ctx.fillStyle = rg;
+                ctx.fill();
+
+                // rim specular arc
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 212, 187, 0, Math.PI * 1.04, Math.PI * 1.96);
+                ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+                ctx.lineWidth = 6;
+                ctx.stroke();
+
+                // ---- cavity interior ----
+                ctx.beginPath();
+                ctx.ellipse(0, 0, RX, RY, 0, 0, Math.PI * 2);
+                const cg = ctx.createLinearGradient(-RX, -RY, RX, RY);
+                cg.addColorStop(0.00, '#c7ced6');
+                cg.addColorStop(0.38, '#e9edf1');
+                cg.addColorStop(0.72, '#f6f8fa');
+                cg.addColorStop(1.00, '#dee3e9');
+                ctx.fillStyle = cg;
+                ctx.fill();
+
+                // inner wall occlusion
+                ctx.save();
+                ctx.beginPath();
+                ctx.ellipse(0, 0, RX, RY, 0, 0, Math.PI * 2);
+                ctx.clip();
+                ctx.scale(1, RY / RX);
+                const isg = ctx.createRadialGradient(0, 0, RX * 0.58, 0, 0, RX * 1.02);
+                isg.addColorStop(0.0, 'rgba(0,0,0,0)');
+                isg.addColorStop(0.7, 'rgba(72,88,105,0.18)');
+                isg.addColorStop(1.0, 'rgba(60,78,96,0.46)');
+                ctx.fillStyle = isg;
+                ctx.fillRect(-RX, -RX, RX * 2, RX * 2);
+                ctx.restore();
+            }
+
+            // ============================================================
+            //  DRAW :  chocolate
+            // ============================================================
+            function drawChocolate() {
+                shadeChocolate();
+                ctx.drawImage(buf, -RX, -RY, RX * 2, RY * 2);
+            }
+
+            // ============================================================
+            //  DRAW :  wafer balls
+            // ============================================================
+            function drawBalls() {
+                for (let i = 0; i < balls.length; i++) {
+                    const b = balls[i];
+
+                    // contact shadow
+                    ctx.save();
+                    ctx.translate(b.x + 5, b.y + 14);
+                    ctx.scale(1, 0.45);
+                    const sh = ctx.createRadialGradient(0, 0, 3, 0, 0, b.r * 1.15);
+                    sh.addColorStop(0.0, 'rgba(28,12,4,0.55)');
+                    sh.addColorStop(0.6, 'rgba(28,12,4,0.24)');
+                    sh.addColorStop(1.0, 'rgba(28,12,4,0)');
+                    ctx.fillStyle = sh;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, b.r * 1.15, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+
+                    // sprite
+                    const sp = b.sprite;
+                    ctx.drawImage(sp.canvas,
+                        b.x - sp.size / 2, b.y - sp.size / 2,
+                        sp.size, sp.size);
+                }
+            }
+
+            // ============================================================
+            //  DRAW :  spoon shadow
+            // ============================================================
+            function drawSpoonShadow() {
+                const height = Math.max(0, spoonZ + 30);
+                const spread = 1 + height * 0.011;
+                const alpha = 0.44 / spread;
+
+                ctx.save();
+                ctx.translate(spoonX + 7, spoonY + 12);
+                ctx.rotate(spoonAngle);
+                ctx.scale(spread * 1.22, spread);
+
+                const g = ctx.createRadialGradient(0, 0, 5, 0, 0, 58);
+                g.addColorStop(0.00, 'rgba(28,11,4,' + alpha + ')');
+                g.addColorStop(0.50, 'rgba(28,11,4,' + (alpha * 0.55) + ')');
+                g.addColorStop(1.00, 'rgba(28,11,4,0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(0, 0, 58, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // ============================================================
+            //  DRAW :  spoon
+            // ============================================================
+            function drawSpoon() {
+                const fill = Math.min(1, spoonPayload / SPOON_CAP);
+
+                ctx.save();
+                ctx.translate(spoonX, spoonY);
+                ctx.rotate(spoonAngle);
+
+                // ---------- handle ----------
+                ctx.beginPath();
+                ctx.moveTo(20, -14);
+                ctx.lineTo(212, -8);
+                ctx.quadraticCurveTo(240, 0, 212, 8);
+                ctx.lineTo(20, 14);
+                ctx.closePath();
+
+                const hg = ctx.createLinearGradient(0, -15, 0, 15);
+                hg.addColorStop(0.00, '#6b727a');
+                hg.addColorStop(0.14, '#b8c1c9');
+                hg.addColorStop(0.34, '#ffffff');
+                hg.addColorStop(0.50, '#e7edf2');
+                hg.addColorStop(0.68, '#9aa3ab');
+                hg.addColorStop(0.88, '#5b626a');
+                hg.addColorStop(1.00, '#7d858d');
+                ctx.fillStyle = hg;
+                ctx.fill();
+
+                // handle highlight streak
+                ctx.beginPath();
+                ctx.moveTo(34, -9.5);
+                ctx.lineTo(205, -5.5);
+                ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+                ctx.lineWidth = 2.2;
+                ctx.stroke();
+
+                // ---------- bowl outer ----------
+                ctx.beginPath();
+                ctx.ellipse(0, 0, BOWL_A, BOWL_B, 0, 0, Math.PI * 2);
+                const bg = ctx.createLinearGradient(-BOWL_A, -BOWL_B, BOWL_A, BOWL_B);
+                bg.addColorStop(0.00, '#ffffff');
+                bg.addColorStop(0.24, '#d8dfe5');
+                bg.addColorStop(0.50, '#9ba4ac');
+                bg.addColorStop(0.72, '#e5ebf0');
+                bg.addColorStop(1.00, '#6f777f');
+                ctx.fillStyle = bg;
+                ctx.fill();
+
+                // ---------- bowl inner ----------
+                ctx.save();
+                ctx.beginPath();
+                ctx.ellipse(-1, 0, BOWL_A - 5, BOWL_B - 4, 0, 0, Math.PI * 2);
+                ctx.clip();
+
+                const ig = ctx.createLinearGradient(-BOWL_A, -BOWL_B, BOWL_A, BOWL_B);
+                ig.addColorStop(0.00, '#3e464d');
+                ig.addColorStop(0.34, '#6c757d');
+                ig.addColorStop(0.60, '#aab3bb');
+                ig.addColorStop(0.86, '#e9eff4');
+                ig.addColorStop(1.00, '#c3cbd2');
+                ctx.fillStyle = ig;
+                ctx.fillRect(-BOWL_A, -BOWL_B, BOWL_A * 2, BOWL_B * 2);
+
+                // ---------- chocolate blob on the spoon ----------
+                if (fill > 0.001) {
+                    const s = Math.sqrt(fill);
+                    const rr = (BOWL_A - 5) * (0.30 + 0.70 * s);
+                    const ry2 = (BOWL_B - 4) * (0.30 + 0.70 * s);
+
+                    ctx.beginPath();
+                    ctx.ellipse(-1, 0, rr, ry2, 0, 0, Math.PI * 2);
+                    const cg = ctx.createRadialGradient(
+                        -1 - rr * 0.35, -ry2 * 0.35, 1,
+                        -1, 0, rr
+                    );
+                    cg.addColorStop(0.00, '#c48d60');
+                    cg.addColorStop(0.38, '#8b5731');
+                    cg.addColorStop(0.78, '#4b2813');
+                    cg.addColorStop(1.00, '#2d170a');
+                    ctx.fillStyle = cg;
+                    ctx.fill();
+
+                    // glossy highlight
+                    ctx.beginPath();
+                    ctx.ellipse(-1 - rr * 0.30, -ry2 * 0.35,
+                        rr * 0.30, ry2 * 0.21, -0.5, 0, Math.PI * 2);
+                    const sg2 = ctx.createRadialGradient(
+                        -1 - rr * 0.30, -ry2 * 0.35, 0,
+                        -1 - rr * 0.30, -ry2 * 0.35, rr * 0.42
+                    );
+                    sg2.addColorStop(0.0, 'rgba(255,255,255,0.78)');
+                    sg2.addColorStop(1.0, 'rgba(255,255,255,0)');
+                    ctx.fillStyle = sg2;
+                    ctx.fill();
+                }
+
+                ctx.restore();
+
+                // ---------- rim highlight ----------
+                ctx.beginPath();
+                ctx.ellipse(0, 0, BOWL_A - 1, BOWL_B - 1, 0, Math.PI * 1.04, Math.PI * 1.92);
+                ctx.strokeStyle = 'rgba(255,255,255,0.86)';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                ctx.restore();
+            }
+
+            // ============================================================
+            //  RENDER
+            // ============================================================
+            function render() {
+                ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+                drawBackground();
+
+                ctx.save();
+                ctx.translate(W / 2, H / 2 + 12);
+                ctx.scale(SCALE, SCALE);
+
+                drawEgg();
+                drawChocolate();
+                drawBalls();
+                drawSpoonShadow();
+                drawSpoon();
+
+                ctx.restore();
+
+                drawVignette();
+            }
+
+            // ============================================================
+            //  MAIN LOOP
+            // ============================================================
+            let lastT = 0;
+
+            function loop(t) {
+                if (!lastT) lastT = t;
+                let dt = (t - lastT) / 1000;
+                lastT = t;
+
+                if (!paused) {
+                    if (dt > 0.05) dt = 0.05;
+                    if (dt < 0) dt = 0;
+                    update(dt);
+                    render();
+                }
+
+                requestAnimationFrame(loop);
+            }
+
+            // ============================================================
+            //  BOOT
+            // ============================================================
+            resize();
+
+            // start the spoon near the egg
+            spoonX = 0; spoonY = -120;
+            spoonTX = 0; spoonTY = -120;
+
+            // ============================================================
+            //  BIRTHDAY OVERLAY LOGIC
+            // ============================================================
+            const overlay = document.getElementById('overlay');
+            const heartsLayer = document.getElementById('heartsLayer');
+            const startBtn = document.getElementById('startBtn');
+
+            // floating hearts inside the overlay
+            (function spawnHearts() {
+                const glyphs = ['♡', '♥', '❀', '✿', '♡'];
+                for (let i = 0; i < 18; i++) {
+                    const h = document.createElement('span');
+                    h.className = 'floating-heart';
+                    h.textContent = glyphs[(Math.random() * glyphs.length) | 0];
+                    h.style.left = (Math.random() * 100) + '%';
+                    h.style.fontSize = (10 + Math.random() * 20) + 'px';
+                    h.style.animationDelay = (Math.random() * 11) + 's';
+                    h.style.animationDuration = (9 + Math.random() * 10) + 's';
+                    h.style.setProperty('--op', (0.12 + Math.random() * 0.32).toFixed(2));
+                    heartsLayer.appendChild(h);
+                }
+            })();
+
+            function closeOverlay() {
+                if (!overlayOpen) return;
+                overlayOpen = false;
+                overlay.classList.add('hidden');
+                document.body.classList.add('started');
+                paused = false;
+                lastT = 0;
+                render();                 // prime the canvas during the fade-out
+            }
+
+            startBtn.addEventListener('click', closeOverlay);
+
+            requestAnimationFrame(loop);
+
+        })();
+    </script>
+</body>
+
+</html>
